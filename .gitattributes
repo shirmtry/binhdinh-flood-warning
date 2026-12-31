@@ -1,0 +1,5 @@
+*.wasm binary linguist-generated=true
+static/js/dashboard.js text eol=lf linguist-generated=true
+*.rs text eol=lf
+*.toml text eol=lf
+Cargo.lock text eol=lf

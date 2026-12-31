@@ -31,5 +31,10 @@
 </section>
 {% endblock %}
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+<script type="module">
+  import init from "/static/js/dashboard.js";
+  init().catch(() => {
+    document.getElementById("station-cards").textContent = "Không tải được WebAssembly. Vui lòng thử lại hoặc gọi HTK 0396241674.";
+  });
+</script>
 {% endblock %}
