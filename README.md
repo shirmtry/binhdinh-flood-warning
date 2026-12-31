@@ -1,6 +1,6 @@
 # binhdinh-flood-warning — Cảnh báo lũ sông Kôn · Bình Định 2026
 
-Ứng dụng web **Python Flask** theo dõi mực nước sông Kôn và cảnh báo lũ cho vùng hạ lưu Tuy Phước – An Nhơn trong mùa mưa lũ 2026.
+Ứng dụng web **Rust** theo dõi mực nước sông Kôn và cảnh báo lũ cho vùng hạ lưu Tuy Phước – An Nhơn trong mùa mưa lũ 2026.
 
 - Tác giả: **HTK** · Hotline/Zalo: **0396241674** · Email: **htk.contact@gmail.com**
 - Cập nhật: **09/11/2026**
@@ -19,38 +19,31 @@ Tháng 10–11/2026, cao điểm mùa mưa lũ 2026 và bão miền Trung, lũ s
 - Trang chủ mô tả bối cảnh lũ sông Kôn 2026, dashboard hoạt động với mock data qua route `/api/stations`, trang About, trang 404 có hotline.
 - Giao diện tiếng Việt, responsive (375px và 1440px).
 
-## Công nghệ
+## Chạy bản Rust
 
-- Python 3 + **Flask** (backend, render Jinja2, JSON API)
-- **Chart.js 4** (CDN) cho biểu đồ mực nước
-- HTML/CSS/JavaScript thuần (frontend)
-- Deploy: **Vercel** (`@vercel/python`, rewrite toàn bộ về `api/index.py`)
+Rust phân cấp cảnh báo từ các ngưỡng trong `data/stations.json`. Bảng điều khiển dùng Rust/WebAssembly để tải `/api/stations`, hiển thị năm thẻ và cung cấp dữ liệu cho Chart.js 4 qua CDN.
 
-## Cách chạy local
+Cài Rust stable rồi chạy các lệnh sau từ thư mục gốc. Các tệp WebAssembly và bộ nạp do wasm-bindgen tạo đã được lưu sẵn để chạy trên máy hoặc triển khai qua Vercel.
 
-```bash
-py -m venv venv
-venv/Scripts/python.exe -m pip install -r requirements.txt
-venv/Scripts/python.exe api/index.py
-# Mở http://127.0.0.1:5000
+```sh
+cargo test --locked
+cargo run --locked
 ```
 
-Kiểm tra import không side-effect:
+Mở http://127.0.0.1:3000. Biến môi trường `VERCEL_DEV_PORT` cho phép chọn cổng khác. Mở /dashboard để kiểm tra năm trạm và biểu đồ bảy ngày. Các thẻ vẫn hoạt động khi không có Chart.js.
 
-```bash
-venv/Scripts/python.exe -c "import sys; sys.path.insert(0,'api'); import index"
+### Khi thay đổi giao diện Rust
+
+Trong PowerShell, cài công cụ một lần rồi chạy `./build.ps1` mỗi khi sửa mã WebAssembly. Chạy lại `cargo test --locked` và khởi động lại ứng dụng để nhúng các tệp mới vào máy chủ.
+
+```powershell
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.132 --locked
+./build.ps1
+cargo test --locked
 ```
 
-## Cấu trúc
-
-```
-api/index.py         # Flask app: /, /dashboard, /about, /api/stations, 404 handler
-templates/           # base, index, dashboard, about, 404 (Jinja2)
-static/css/style.css
-static/js/dashboard.js
-requirements.txt     # flask
-vercel.json          # rewrites → /api/index
-```
+Vercel chuyển yêu cầu đến hàm Rust `api/index.rs` qua `vercel.json`. Máy chủ dùng cùng bộ định tuyến trong `src/routes.rs` khi chạy cục bộ và trên Vercel.
 
 ## Deploy
 
